@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
 import { DEFAULT_SITE_DATA } from '../defaultContent';
+import { publicApi } from '../config/api';
 
 export function useSiteData() {
   const [data, setData] = useState(DEFAULT_SITE_DATA);
 
   useEffect(() => {
-    axios
-      .get('/api/site')
+    publicApi
+      .get('/site')
       .then((res) => {
         if (res.data?.content) {
           setData({

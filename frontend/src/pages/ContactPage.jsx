@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import { publicApi } from '../config/api';
 import {
   MapPin,
   Mail,
@@ -46,7 +46,7 @@ export function ContactPage({ data }) {
     setError('');
     setSending(true);
     try {
-      await axios.post('/api/applications', {
+      await publicApi.post('/applications', {
         fullName: name,
         email,
         phone,

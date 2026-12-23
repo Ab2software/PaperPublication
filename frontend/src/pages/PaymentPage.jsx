@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { publicApi } from '../config/api';
 import {
   ArrowLeft,
   MessageCircle,
@@ -85,7 +85,7 @@ export function PaymentPage({ data }) {
     try {
       const formData = new FormData();
       formData.append('image', file);
-      const res = await axios.post('/api/upload', formData, {
+      const res = await publicApi.post('/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       setScreenshotUrl(res.data.url);
@@ -100,7 +100,7 @@ export function PaymentPage({ data }) {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await axios.post('/api/applications', {
+      const res = await publicApi.post('/applications', {
         orderId,
         fullName,
         phone,

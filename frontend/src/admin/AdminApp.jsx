@@ -16,6 +16,10 @@ import {
   ExternalLink,
   CheckCircle2,
   Lock,
+  Menu,
+  X,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import api from './api';
 import { SectionsEditor } from './components/SectionsEditor';
@@ -56,6 +60,8 @@ export default function App() {
   const [applications, setApplications] = useState([]);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState('');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
 
   const loadAll = async () => {
     try {
@@ -179,75 +185,163 @@ export default function App() {
     );
   }
 
-  return (
-    <div className="min-h-screen flex bg-slate-50">
-      {/* Admin Sidebar */}
-      <aside className="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between sticky top-0 h-screen overflow-y-auto">
-        <div>
-          <div className="px-6 py-5 border-b border-slate-100">
+  const activeNavItem = NAV_ITEMS.find((i) => i.key === activeTab);
+
+  const SidebarContent = () => (
+    <>
+      <div>
+        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+          <div>
             <h1 className="text-lg font-extrabold text-[#162F7A]">Global Book</h1>
             <p className="text-[10px] font-bold tracking-[0.15em] text-[#D48817] uppercase">ADMIN CONTROL</p>
           </div>
-
-          <div className="p-4 space-y-5">
-            {['MANAGE', 'WEBSITE CONTENT'].map((group) => (
-              <div key={group}>
-                <p className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-2">{group}</p>
-                <div className="space-y-1">
-                  {NAV_ITEMS.filter((i) => i.group === group).map(({ key, label, Icon }) => {
-                    const active = activeTab === key;
-                    return (
-                      <button
-                        key={key}
-                        onClick={() => setActiveTab(key)}
-                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
-                          active
-                            ? 'bg-gradient-to-r from-[#FF7B29] to-[#FF9B3D] text-white shadow-md shadow-orange-200'
-                            : 'text-slate-600 hover:bg-slate-50 hover:text-[#162F7A]'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <Icon className="w-4 h-4" />
-                          {label}
-                        </span>
-                        {key === 'applications' && applications.length > 0 && (
-                          <span
-                            className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                              active ? 'bg-white/25 text-white' : 'bg-orange-100 text-orange-600'
-                            }`}
-                          >
-                            {applications.length}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="p-4 border-t border-slate-100 space-y-2">
-          <a
-            href="/"
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-[#162F7A] hover:bg-slate-50"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            View Live Website
-          </a>
           <button
-            onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50"
+            onClick={() => setMobileSidebarOpen(false)}
+            className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+            aria-label="Close sidebar"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            Logout
+            <X className="w-5 h-5" />
           </button>
         </div>
+
+        <div className="p-4 space-y-5">
+          {['MANAGE', 'WEBSITE CONTENT'].map((group) => (
+            <div key={group}>
+              <p className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-2">{group}</p>
+              <div className="space-y-1">
+                {NAV_ITEMS.filter((i) => i.group === group).map(({ key, label, Icon }) => {
+                  const active = activeTab === key;
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => {
+                        setActiveTab(key);
+                        setMobileSidebarOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
+                        active
+                          ? 'bg-gradient-to-r from-[#FF7B29] to-[#FF9B3D] text-white shadow-md shadow-orange-200'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-[#162F7A]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon className="w-4 h-4" />
+                        {label}
+                      </span>
+                      {key === 'applications' && applications.length > 0 && (
+                        <span
+                          className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                            active ? 'bg-white/25 text-white' : 'bg-orange-100 text-orange-600'
+                          }`}
+                        >
+                          {applications.length}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="p-4 border-t border-slate-100 space-y-2">
+        <a
+          href="/"
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-[#162F7A] hover:bg-slate-50"
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+          View Live Website
+        </a>
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Logout
+        </button>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-slate-50">
+      {/* Desktop Sidebar (Toggleable On/Off) */}
+      {desktopSidebarOpen && (
+        <aside className="hidden lg:flex w-64 shrink-0 bg-white border-r border-slate-200 flex-col justify-between sticky top-0 h-screen overflow-y-auto">
+          <SidebarContent />
+        </aside>
+      )}
+
+      {/* Mobile Slide-over Sidebar Backdrop & Drawer */}
+      {mobileSidebarOpen && (
+        <div
+          onClick={() => setMobileSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden"
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col justify-between overflow-y-auto transform transition-transform duration-200 lg:hidden ${
+          mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <SidebarContent />
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 p-6 sm:p-8 max-w-5xl">
+      {/* Main Content Area */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Responsive Top Bar with Sidebar On/Off Toggle */}
+        <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
+              className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50"
+              aria-label="Toggle mobile sidebar"
+            >
+              {mobileSidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+            <button
+              onClick={() => setDesktopSidebarOpen(!desktopSidebarOpen)}
+              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              title={desktopSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+            >
+              {desktopSidebarOpen ? (
+                <>
+                  <PanelLeftClose className="w-4 h-4" />
+                  <span>Hide Menu</span>
+                </>
+              ) : (
+                <>
+                  <PanelLeftOpen className="w-4 h-4" />
+                  <span>Show Menu</span>
+                </>
+              )}
+            </button>
+            <h2 className="text-sm sm:text-base font-extrabold text-[#162F7A] truncate">
+              {activeNavItem?.label || 'Admin Panel'}
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <a
+              href="/"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-[#162F7A] hover:bg-slate-50"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Live Site</span>
+            </a>
+            <button
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full">
         {toast && (
           <div className="mb-5 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-bold flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" />
@@ -273,7 +367,8 @@ export default function App() {
             sectionTab={activeTab}
           />
         )}
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import axios from 'axios';
 import { X, CheckCircle2, Send } from 'lucide-react';
+import { publicApi } from '../config/api';
 
 export function ApplicationModal({ isOpen, onClose, selectedProject, projects }) {
   const [fullName, setFullName] = useState('');
@@ -27,7 +27,7 @@ export function ApplicationModal({ isOpen, onClose, selectedProject, projects })
     setSubmitting(true);
     try {
       const matched = projects.find((p) => p.title === projectTitle);
-      await axios.post('/api/applications', {
+      await publicApi.post('/applications', {
         fullName,
         phone,
         email,
