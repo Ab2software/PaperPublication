@@ -31,6 +31,7 @@ import {
 import { SiteLayout } from './components/SiteLayout';
 import { ProjectCard } from './components/ProjectCard';
 import { ReviewsSlider } from './components/ReviewsSlider';
+import { resolveAssetUrl } from './config/api';
 
 const FEATURE_ICON_MAP = {
   book: { Icon: BookOpen, bg: 'bg-orange-50 text-orange-500' },
@@ -333,7 +334,7 @@ export default function App({ data }) {
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200 bg-white">
               {content.aboutCompany.hqImageUrl ? (
                 <img
-                  src={content.aboutCompany.hqImageUrl}
+                  src={resolveAssetUrl(content.aboutCompany.hqImageUrl)}
                   alt={content.aboutCompany.hqTitle}
                   className="w-full h-[460px] object-cover"
                 />
@@ -361,7 +362,7 @@ export default function App({ data }) {
               <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-white shadow-xl bg-slate-800">
                 {content.founder.photoUrl ? (
                   <img
-                    src={content.founder.photoUrl}
+                    src={resolveAssetUrl(content.founder.photoUrl)}
                     alt={content.founder.name}
                     className="w-full h-full object-cover"
                   />
@@ -482,7 +483,7 @@ export default function App({ data }) {
                 <div className="h-44 rounded-xl bg-slate-50 overflow-hidden flex items-center justify-center p-3 border border-slate-100">
                   {cert.imageUrl ? (
                     <img
-                      src={cert.imageUrl}
+                      src={resolveAssetUrl(cert.imageUrl)}
                       alt={cert.title}
                       className="max-h-full max-w-full object-contain group-hover:scale-105 transition"
                     />
@@ -622,7 +623,7 @@ export default function App({ data }) {
             </div>
             <div className="h-72 bg-slate-50 rounded-xl flex items-center justify-center p-4 border border-slate-100">
               {previewCert.imageUrl ? (
-                <img src={previewCert.imageUrl} alt={previewCert.title} className="max-h-full object-contain" />
+                <img src={resolveAssetUrl(previewCert.imageUrl)} alt={previewCert.title} className="max-h-full object-contain" />
               ) : (
                 <CertificateFallback title={previewCert.title} />
               )}

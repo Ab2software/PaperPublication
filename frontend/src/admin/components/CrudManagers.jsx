@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Trash2, Edit3, Check, X } from 'lucide-react';
 import api from '../api';
+import { resolveAssetUrl } from '../../config/api';
 import { ImageUploadField } from './ImageUploadField';
 
 export function ProjectsManager({ projects, refresh }) {
@@ -236,7 +237,7 @@ export function CertificationsManager({ certifications, refresh }) {
           <div key={c._id} className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
             <div>
               {c.imageUrl ? (
-                <img src={c.imageUrl} alt={c.title} className="h-32 w-full object-contain bg-slate-50 rounded-xl p-2" />
+                <img src={resolveAssetUrl(c.imageUrl)} alt={c.title} className="h-32 w-full object-contain bg-slate-50 rounded-xl p-2" />
               ) : (
                 <div className="h-32 bg-slate-50 rounded-xl flex items-center justify-center text-xs text-slate-400">
                   No Image Uploaded
@@ -342,7 +343,7 @@ export function ReviewsManager({ reviews, refresh }) {
           <div key={r._id} className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
             <div>
               {r.imageUrl ? (
-                <img src={r.imageUrl} alt={r.reviewerName} className="h-40 w-full object-contain bg-slate-50 rounded-xl p-2" />
+                <img src={resolveAssetUrl(r.imageUrl)} alt={r.reviewerName} className="h-40 w-full object-contain bg-slate-50 rounded-xl p-2" />
               ) : (
                 <div className="h-40 bg-slate-900 text-white rounded-xl flex items-center justify-center text-xs p-3 text-center">
                   Default Payment Proof Card ({r.reviewerName})
@@ -425,7 +426,7 @@ export function ApplicationsManager({ applications, refresh }) {
                     {app.utrNumber && <p className="text-[11px] font-bold text-emerald-700">UTR: {app.utrNumber}</p>}
                     {app.paymentScreenshotUrl && (
                       <a
-                        href={app.paymentScreenshotUrl}
+                        href={resolveAssetUrl(app.paymentScreenshotUrl)}
                         target="_blank"
                         rel="noreferrer"
                         className="text-[11px] text-blue-600 underline"

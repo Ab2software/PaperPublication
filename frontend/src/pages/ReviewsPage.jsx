@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Heart, ShieldCheck, Star } from 'lucide-react';
 import { SiteLayout } from '../components/SiteLayout';
+import { resolveAssetUrl } from '../config/api';
 
 const DEFAULT_TESTIMONIALS = [
   {
@@ -102,7 +103,7 @@ export function ReviewsPage({ data }) {
                 <div className="relative h-64 bg-slate-900 overflow-hidden">
                   {rev.imageUrl ? (
                     <img
-                      src={rev.imageUrl}
+                      src={resolveAssetUrl(rev.imageUrl)}
                       alt={rev.reviewerName}
                       className="w-full h-full object-cover"
                     />

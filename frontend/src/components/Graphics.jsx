@@ -1,10 +1,11 @@
 import React from 'react';
+import { resolveAssetUrl } from '../config/api';
 
 export function BrandLogo({ logoUrl, className = 'w-10 h-10' }) {
   if (logoUrl) {
     return (
       <img
-        src={logoUrl}
+        src={resolveAssetUrl(logoUrl)}
         alt="Global Book Publication"
         className={`${className} rounded-full object-cover border border-slate-200`}
       />

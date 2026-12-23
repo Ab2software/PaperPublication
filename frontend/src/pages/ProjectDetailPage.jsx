@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { SiteLayout } from '../components/SiteLayout';
 import { UpiQrFallback, AshokaChakraWatermark } from '../components/Graphics';
+import { resolveAssetUrl } from '../config/api';
 
 export function ProjectDetailPage({ data }) {
   const { id } = useParams();
@@ -221,7 +222,7 @@ export function ProjectDetailPage({ data }) {
                 {/* UPI QR */}
                 {content.footer.upiQrUrl ? (
                   <div className="bg-slate-50 rounded-2xl p-4 text-center border border-slate-100">
-                    <img src={content.footer.upiQrUrl} alt="UPI QR" className="w-40 h-40 mx-auto object-contain" />
+                    <img src={resolveAssetUrl(content.footer.upiQrUrl)} alt="UPI QR" className="w-40 h-40 mx-auto object-contain" />
                     <p className="text-[10px] text-slate-500 mt-2">UPI ID: {content.footer.upiId}</p>
                   </div>
                 ) : (

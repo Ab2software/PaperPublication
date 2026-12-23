@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { publicApi } from '../config/api';
+import { publicApi, resolveAssetUrl } from '../config/api';
 import {
   ArrowLeft,
   MessageCircle,
@@ -85,9 +85,7 @@ export function PaymentPage({ data }) {
     try {
       const formData = new FormData();
       formData.append('image', file);
-      const res = await publicApi.post('/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const res = await publicApi.post('/upload', formData);
       setScreenshotUrl(res.data.url);
     } catch {
       // Fallback to local preview if backend offline
@@ -744,7 +742,7 @@ ${fullAddress || '-'}
                         PAYMENT REFERENCE
                       </p>
                       {content.footer.upiQrUrl ? (
-                        <img src={content.footer.upiQrUrl} alt="UPI QR" className="w-36 h-36 mx-auto object-contain" />
+                        <img src={resolveAssetUrl(content.footer.upiQrUrl)} alt="UPI QR" className="w-36 h-36 mx-auto object-contain" />
                       ) : (
                         <UpiQrFallback upiId={content.footer.upiId} upiName={content.footer.upiName} />
                       )}
@@ -890,7 +888,7 @@ ${fullAddress || '-'}
 
                     <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-6 text-center">
                       {content.footer.upiQrUrl ? (
-                        <img src={content.footer.upiQrUrl} alt="UPI QR" className="w-36 h-36 mx-auto object-contain" />
+                        <img src={resolveAssetUrl(content.footer.upiQrUrl)} alt="UPI QR" className="w-36 h-36 mx-auto object-contain" />
                       ) : (
                         <UpiQrFallback upiId={content.footer.upiId} upiName={content.footer.upiName} />
                       )}

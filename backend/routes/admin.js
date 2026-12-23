@@ -1,44 +1,37 @@
 const express = require('express');
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
 const authMiddleware = require('../middleware/auth');
 const SiteContent = require('../models/SiteContent');
 const Project = require('../models/Project');
 const Certification = require('../models/Certification');
 const Review = require('../models/Review');
 const Application = require('../models/Application');
+const ImageAsset = require('../models/ImageAsset');
 
 const router = express.Router();
 
-const uploadsDir = path.join(__dirname, '..', 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname) || '.png';
-    const safeName = `${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`;
-    cb(null, safeName);
-  },
-});
-
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
 });
 
 router.use(authMiddleware);
 
-// Upload image
-router.post('/upload', upload.single('image'), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ message: 'No image file uploaded' });
+// Upload image (stored persistently in MongoDB)
+router.post('/upload', upload.single('image'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'No image file uploaded' });
+    }
+    const asset = await ImageAsset.create({
+      filename: req.file.originalname || 'image.png',
+      contentType: req.file.mimetype || 'image/png',
+      data: req.file.buffer,
+    });
+    return res.json({ url: `/api/images/${asset._id}`, filename: asset.filename });
+  } catch (err) {
+    return res.status(500).json({ message: 'Image upload failed', error: err.message });
   }
-  const url = `/uploads/${req.file.filename}`;
-  return res.json({ url, filename: req.file.filename });
 });
 
 // Site Content

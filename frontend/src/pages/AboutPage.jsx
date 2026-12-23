@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { SiteLayout } from '../components/SiteLayout';
 import { AshokaEmblem, AshokaChakraWatermark, FounderFallback } from '../components/Graphics';
+import { resolveAssetUrl } from '../config/api';
 
 export function AboutPage({ data }) {
   const { content } = data;
@@ -220,7 +221,7 @@ export function AboutPage({ data }) {
               <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-white shadow-xl bg-slate-800">
                 {content.founder.photoUrl ? (
                   <img
-                    src={content.founder.photoUrl}
+                    src={resolveAssetUrl(content.founder.photoUrl)}
                     alt={content.founder.name}
                     className="w-full h-full object-cover"
                   />

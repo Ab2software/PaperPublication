@@ -9,7 +9,7 @@ export const publicApi = axios.create({
 
 export function resolveAssetUrl(url) {
   if (!url) return '';
-  if (url.startsWith('/uploads/') && API_BASE_URL) {
+  if ((url.startsWith('/uploads/') || url.startsWith('/api/images/')) && API_BASE_URL) {
     return `${API_BASE_URL}${url}`;
   }
   return url;

@@ -1,35 +1,47 @@
 const express = require('express');
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
 const SiteContent = require('../models/SiteContent');
 const Project = require('../models/Project');
 const Certification = require('../models/Certification');
 const Review = require('../models/Review');
 const Application = require('../models/Application');
+const ImageAsset = require('../models/ImageAsset');
 
 const router = express.Router();
 
-const uploadsDir = path.join(__dirname, '..', 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname) || '.png';
-    cb(null, `pay-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`);
-  },
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
 });
 
-const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
-
-router.post('/upload', upload.single('image'), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ message: 'No image file uploaded' });
+router.post('/upload', upload.single('image'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'No image file uploaded' });
+    }
+    const asset = await ImageAsset.create({
+      filename: req.file.originalname || 'image.png',
+      contentType: req.file.mimetype || 'image/png',
+      data: req.file.buffer,
+    });
+    return res.json({ url: `/api/images/${asset._id}`, filename: asset.filename });
+  } catch (err) {
+    return res.status(500).json({ message: 'Image upload failed', error: err.message });
   }
-  return res.json({ url: `/uploads/${req.file.filename}` });
+});
+
+router.get('/images/:id', async (req, res) => {
+  try {
+    const asset = await ImageAsset.findById(req.params.id);
+    if (!asset) {
+      return res.status(404).send('Image not found');
+    }
+    res.set('Content-Type', asset.contentType);
+    res.set('Cache-Control', 'public, max-age=31536000');
+    return res.send(asset.data);
+  } catch {
+    return res.status(404).send('Image not found');
+  }
 });
 
 router.get('/site', async (req, res) => {

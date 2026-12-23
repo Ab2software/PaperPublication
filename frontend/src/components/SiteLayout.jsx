@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo, AshokaEmblem, AshokaChakraWatermark, UpiQrFallback } from './Graphics';
 import { ApplicationModal, FaqModal } from './ApplicationModal';
+import { resolveAssetUrl } from '../config/api';
 
 export function SiteLayout({
   data,
@@ -405,7 +406,7 @@ export function SiteLayout({
                 </p>
                 {content.footer.upiQrUrl ? (
                   <div className="bg-white rounded-2xl p-3">
-                    <img src={content.footer.upiQrUrl} alt="UPI QR" className="w-36 h-36 mx-auto object-contain" />
+                    <img src={resolveAssetUrl(content.footer.upiQrUrl)} alt="UPI QR" className="w-36 h-36 mx-auto object-contain" />
                     <p className="text-[10px] text-slate-500 mt-2 break-all">UPI ID: {content.footer.upiId}</p>
                   </div>
                 ) : (

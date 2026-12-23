@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { AshokaChakraWatermark } from './Graphics';
+import { resolveAssetUrl } from '../config/api';
 
 export function ReviewsSlider({ content, reviews }) {
   const [reviewIdx, setReviewIdx] = useState(0);
@@ -36,7 +37,7 @@ export function ReviewsSlider({ content, reviews }) {
             <div className="flex-1 flex flex-col items-center">
               {currentReview?.imageUrl ? (
                 <img
-                  src={currentReview.imageUrl}
+                  src={resolveAssetUrl(currentReview.imageUrl)}
                   alt={currentReview.reviewerName}
                   className="max-h-[460px] rounded-2xl shadow-lg object-contain border border-slate-200 bg-black"
                 />

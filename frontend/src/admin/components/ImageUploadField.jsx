@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import api from '../api';
+import { resolveAssetUrl } from '../../config/api';
 
 export function ImageUploadField({ label, value, onChange }) {
   const [uploading, setUploading] = useState(false);
@@ -12,9 +13,7 @@ export function ImageUploadField({ label, value, onChange }) {
     try {
       const formData = new FormData();
       formData.append('image', file);
-      const res = await api.post('/admin/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const res = await api.post('/admin/upload', formData);
       onChange(res.data.url);
     } catch (err) {
       alert(err.response?.data?.message || 'Image upload failed');
@@ -52,7 +51,7 @@ export function ImageUploadField({ label, value, onChange }) {
       </div>
       {value && (
         <div className="mt-2 p-2 rounded-xl border border-slate-200 bg-white inline-block">
-          <img src={value} alt={label} className="h-20 object-contain rounded" />
+          <img src={resolveAssetUrl(value)} alt={label} className="h-20 object-contain rounded" />
         </div>
       )}
     </div>
