@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, Edit3, Check, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, Trash2, Edit3, Check, Eye } from 'lucide-react';
 import api from '../api';
-import { resolveAssetUrl } from '../../config/api';
+import { resolveAssetUrl, APP_ENV } from '../../config/api';
 import { ImageUploadField } from './ImageUploadField';
 
 export function ProjectsManager({ projects, refresh }) {
@@ -374,6 +375,9 @@ export function ReviewsManager({ reviews, refresh }) {
 }
 
 export function ApplicationsManager({ applications, refresh }) {
+  const navigate = useNavigate();
+  const isDev = APP_ENV === 'development';
+
   const updateStatus = async (id, status) => {
     await api.patch(`/admin/applications/${id}`, { status });
     refresh();
@@ -449,9 +453,21 @@ export function ApplicationsManager({ applications, refresh }) {
                     </select>
                   </td>
                   <td className="px-5 py-3.5 text-right">
-                    <button onClick={() => handleDelete(app._id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg">
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        onClick={() => navigate(`/admin/applications/${app._id}`)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold"
+                        title="View Full Details"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        Details
+                      </button>
+                      {isDev && (
+                        <button onClick={() => handleDelete(app._id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))

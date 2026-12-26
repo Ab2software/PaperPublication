@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Routes, Route, useMatch, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Sparkles,
@@ -29,6 +30,7 @@ import {
   ReviewsManager,
   ApplicationsManager,
 } from './components/CrudManagers';
+import { ApplicationDetailPage } from './components/ApplicationDetailPage';
 
 const NAV_ITEMS = [
   { key: 'applications', label: 'Applications', Icon: Inbox, group: 'MANAGE' },
@@ -186,6 +188,8 @@ export default function App() {
   }
 
   const activeNavItem = NAV_ITEMS.find((i) => i.key === activeTab);
+  const isDetailRoute = useMatch('/admin/applications/:id');
+  const navigate = useNavigate();
 
   const SidebarContent = () => (
     <>
@@ -217,6 +221,7 @@ export default function App() {
                       onClick={() => {
                         setActiveTab(key);
                         setMobileSidebarOpen(false);
+                        if (isDetailRoute) navigate('/admin');
                       }}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
                         active
@@ -342,31 +347,39 @@ export default function App() {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full">
-        {toast && (
-          <div className="mb-5 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-bold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4" />
-            {toast}
-          </div>
-        )}
+          {toast && (
+            <div className="mb-5 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4" />
+              {toast}
+            </div>
+          )}
 
-        {activeTab === 'applications' && <ApplicationsManager applications={applications} refresh={loadAll} />}
-        {activeTab === 'projects' && <ProjectsManager projects={projects} refresh={loadAll} />}
-        {activeTab === 'certifications' && (
-          <CertificationsManager certifications={certifications} refresh={loadAll} />
-        )}
-        {activeTab === 'reviews' && <ReviewsManager reviews={reviews} refresh={loadAll} />}
+          {isDetailRoute ? (
+            <Routes>
+              <Route path="applications/:id" element={<ApplicationDetailPage refresh={loadAll} />} />
+            </Routes>
+          ) : (
+            <>
+              {activeTab === 'applications' && <ApplicationsManager applications={applications} refresh={loadAll} />}
+              {activeTab === 'projects' && <ProjectsManager projects={projects} refresh={loadAll} />}
+              {activeTab === 'certifications' && (
+                <CertificationsManager certifications={certifications} refresh={loadAll} />
+              )}
+              {activeTab === 'reviews' && <ReviewsManager reviews={reviews} refresh={loadAll} />}
 
-        {['branding', 'hero', 'handwriting-work', 'about', 'founder', 'why-choose', 'contact-footer', 'faqs'].includes(
-          activeTab
-        ) && (
-          <SectionsEditor
-            content={content}
-            setContent={setContent}
-            onSave={handleSaveContent}
-            saving={saving}
-            sectionTab={activeTab}
-          />
-        )}
+              {['branding', 'hero', 'handwriting-work', 'about', 'founder', 'why-choose', 'contact-footer', 'faqs'].includes(
+                activeTab
+              ) && (
+                <SectionsEditor
+                  content={content}
+                  setContent={setContent}
+                  onSave={handleSaveContent}
+                  saving={saving}
+                  sectionTab={activeTab}
+                />
+              )}
+            </>
+          )}
         </main>
       </div>
     </div>

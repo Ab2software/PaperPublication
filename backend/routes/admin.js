@@ -159,6 +159,16 @@ router.get('/applications', async (req, res) => {
   return res.json(items);
 });
 
+router.get('/applications/:id', async (req, res) => {
+  try {
+    const item = await Application.findById(req.params.id).lean();
+    if (!item) return res.status(404).json({ message: 'Application not found' });
+    return res.json(item);
+  } catch (err) {
+    return res.status(400).json({ message: err.message });
+  }
+});
+
 router.patch('/applications/:id', async (req, res) => {
   try {
     const updated = await Application.findByIdAndUpdate(
